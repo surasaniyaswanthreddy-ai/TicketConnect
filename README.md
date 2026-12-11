@@ -64,3 +64,25 @@ administrator SMTP configuration.
 ## Developer
 
 Surasani Yaswanth Reddy
+
+<!-- SCREENSHOTS START -->
+## Application Screenshots
+
+### Application Preview 1
+
+![TicketConnect Preview 1](screenshots/Screenshot%202026-12-11%20162153.png)
+
+### Application Preview 2
+
+![TicketConnect Preview 2](screenshots/Screenshot%202026-12-11%20162204.png)
+
+### Application Preview 3
+
+![TicketConnect Preview 3](screenshots/Screenshot%202026-12-11%20162225.png)
+
+### Application Preview 4
+
+![TicketConnect Preview 4](screenshots/Screenshot%202026-12-11%20162307.png)
+
+<!-- SCREENSHOTS END -->
+
