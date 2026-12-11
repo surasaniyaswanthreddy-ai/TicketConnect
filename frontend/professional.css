@@ -1,0 +1,296 @@
+﻿/* TicketConnect - Professional Cinema UI */
+
+:root {
+    --primary: #e93659;
+    --primary-dark: #c91e43;
+    --background: #f5f5f7;
+    --surface: #ffffff;
+    --text: #20212a;
+    --muted: #777986;
+    --border: #e4e4e9;
+    --shadow: 0 8px 25px rgba(0,0,0,.08);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: white;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 3px 15px #00000008;
+    padding: 18px 5%;
+}
+
+header h1, header strong {
+    color: var(--primary);
+}
+
+main {
+    max-width: 1500px;
+    margin: auto;
+    padding: 24px;
+}
+
+h1,h2,h3,h4 {
+    letter-spacing: -.5px;
+}
+
+h2 {
+    font-size: 28px;
+    color: var(--text);
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 20px;
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+    transition: background .2s, transform .2s;
+}
+
+button:hover:not(:disabled) {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+input:not([type="checkbox"]), select {
+    background: white;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 13px 16px;
+    font: inherit;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px #e9365915;
+}
+
+article {
+    background: white;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+article h3 {
+    color: var(--text);
+}
+
+.tc-catalogue {
+    padding: 0;
+    background: transparent;
+}
+
+.tc-banner {
+    position: relative;
+    overflow: hidden;
+    min-height: 330px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    background:
+        radial-gradient(circle at 90% 20%, #ed476d80, transparent 45%),
+        linear-gradient(120deg,#151222,#591b37,#9d2449);
+    border-radius: 20px;
+    padding: 55px;
+    box-shadow: var(--shadow);
+}
+
+.tc-banner::after {
+    content: "";
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    border: 45px solid #ffffff10;
+    border-radius: 50%;
+    right: -80px;
+    bottom: -150px;
+    pointer-events: none;
+}
+
+.tc-banner h1 {
+    font-size: clamp(36px,5vw,68px);
+    font-weight: 800;
+    line-height: 1.05;
+}
+
+.tc-stats {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 25px;
+    margin: 24px 0;
+    justify-content: space-around;
+}
+
+.tc-filters {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.tc-languages {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 8px 0 18px;
+    scrollbar-width: thin;
+}
+
+.tc-languages button {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.tc-languages button:hover {
+    color: white;
+}
+
+.tc-grid {
+    display: grid;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    gap: 24px;
+}
+
+.tc-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    transition: transform .25s, box-shadow .25s;
+}
+
+.tc-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 35px #00000018;
+}
+
+.tc-poster {
+    aspect-ratio: 2/3;
+}
+
+.tc-poster img {
+    transition: transform .4s;
+}
+
+.tc-card:hover .tc-poster img {
+    transform: scale(1.045);
+}
+
+.tc-tag {
+    background: #171722e8;
+    font-weight: 600;
+    padding: 6px 12px;
+}
+
+.tc-info {
+    padding: 16px;
+}
+
+.tc-info h3 {
+    font-size: 17px;
+    line-height: 1.4;
+    min-height: 48px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.tc-info a {
+    display: block;
+    text-align: center;
+    border-radius: 7px;
+}
+
+.tc-pagination {
+    background: white;
+    border-radius: 12px;
+    margin: 25px 0;
+}
+
+.tc-catalogue footer {
+    border-top: 1px solid var(--border);
+    padding: 30px;
+}
+
+@media(max-width:1200px) {
+    .tc-grid {
+        grid-template-columns: repeat(4,minmax(0,1fr));
+    }
+}
+
+@media(max-width:900px) {
+    .tc-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+    .tc-banner {
+        padding: 35px;
+    }
+}
+
+@media(max-width:600px) {
+    main {
+        padding: 12px;
+    }
+    .tc-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 12px;
+    }
+    .tc-banner {
+        padding: 28px;
+        min-height: 260px;
+    }
+    .tc-info {
+        padding: 10px;
+    }
+    .tc-info h3 {
+        font-size: 14px;
+    }
+    .tc-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .tc-heading h2 {
+        font-size: 22px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    * {
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}

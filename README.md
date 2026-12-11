@@ -1,23 +1,66 @@
-# TicketConnect
-Movie booking portfolio demo: FastAPI, React, SQLite, JWT and WebSockets.
+﻿# TicketConnect
 
-Six sample movies, 18 demo show slots, 40 seats per show, two-minute holds, simulated payment, cancellation and booking history. SQLite write transactions and unique seat keys prevent duplicate allocations. WebSocket snapshots update once per second.
+A full-stack movie ticket booking portfolio project.
 
-## Run on Windows
-Create `.secret` containing a private random key, then run:
+## Features
 
-    python -m venv .venv
-    .venv\Scripts\python.exe -m pip install -r requirements.txt
-    .venv\Scripts\python.exe -m pytest -q
-    .venv\Scripts\python.exe -m uvicorn main:app --port 8001
+- Multi-language movie catalogue
+- Movie posters and available details
+- Movie search and language filters
+- Latest and blockbuster movie collections
+- Customer ratings and reviews
+- Email OTP verification
+- Admin SMTP email service
+- Interactive seat selection
+- Demo movie show timings
+- Database-level double-booking prevention
+- Simulated payment and booking
+- Booking confirmation emails
+- Swagger API documentation
 
-In another terminal:
+## Technology Stack
 
-    cd frontend
-    npm install
-    npm run dev
+- Python
+- FastAPI
+- SQLite
+- HTML5
+- CSS3
+- JavaScript
+- React and Vite (original frontend)
+- Gmail SMTP
+- Git and GitHub
 
-Frontend: http://localhost:5174
-API docs: http://localhost:8001/docs
+## Run Locally
 
-Demo only: fixed undated show slots, typographic movie cards, no admin UI, real payments, distributed Redis or PostgreSQL. Do not use as a production booking service.
+Configure the administrator Gmail account and
+Google App Password securely on your computer.
+
+Run the startup script after configuring the
+encrypted Windows admin email credentials.
+
+    powershell.exe -ExecutionPolicy Bypass -File .\start-ticketconnect.ps1
+
+Website: http://127.0.0.1:8010
+
+Swagger: http://127.0.0.1:8010/docs
+
+## Security
+
+- Admin credentials stored outside the repository
+- Secure random six-digit OTP
+- Five-minute OTP expiry
+- Limited OTP verification attempts
+- OTP resend cooldown
+- Database uniqueness constraints
+
+## Project Scope
+
+This is an educational portfolio application.
+Show timings and payments are simulated.
+Movie images and metadata depend on imported
+catalogue sources. Email delivery requires valid
+administrator SMTP configuration.
+
+## Developer
+
+Surasani Yaswanth Reddy

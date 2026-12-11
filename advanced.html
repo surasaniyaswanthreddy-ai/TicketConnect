@@ -1,0 +1,245 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TicketConnect Advanced</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f7;color:#20212a;font-family:Segoe UI,Arial,sans-serif}
+header{background:white;padding:20px 5%;position:sticky;top:0;z-index:5;box-shadow:0 2px 15px #0001;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;color:#e93659}
+main{max-width:1450px;margin:auto;padding:24px}
+.hero{background:linear-gradient(120deg,#151223,#a82449);color:white;border-radius:20px;padding:50px}
+.hero h2{font-size:42px;margin:0}
+.filters{display:flex;gap:12px;margin:25px 0;flex-wrap:wrap}
+input,select,textarea{padding:13px;border:1px solid #ddd;border-radius:8px;font:inherit;max-width:100%}
+#search{flex:1}
+button{background:#e93659;color:white;border:0;border-radius:8px;padding:12px 18px;cursor:pointer;font-weight:600}
+button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:22px}
+.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 5px 18px #0001}
+.poster{aspect-ratio:2/3;background:linear-gradient(145deg,#272038,#9d294b);color:white;display:grid;place-items:center;text-align:center;position:relative;padding:15px}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.info{padding:15px}
+.info button{width:100%}
+dialog{border:0;border-radius:18px;width:min(850px,95vw);max-height:90vh;padding:28px}
+dialog::backdrop{background:#0009}
+.panel{background:#f6f6f8;padding:20px;border-radius:12px;margin:18px 0}
+.panel input,.panel textarea{margin:5px 0}
+.seats{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.seats button{padding:10px 2px;background:white;border:1px solid #159447;color:#159447}
+.seats button.selected{background:#159447;color:white}
+.seats button:disabled{background:#aaa;color:white;border-color:#aaa}
+.screen{text-align:center;border-top:5px solid #9ba9bc;margin:25px 0;padding:12px}
+.star{color:#e5a219}
+.pagination{display:flex;justify-content:center;gap:20px;padding:30px;align-items:center}
+#message{white-space:pre-wrap;color:#176c3d}
+@media(max-width:600px){main{padding:12px}.hero{padding:25px}.hero h2{font-size:28px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}dialog{padding:15px}}
+</style>
+</head>
+<body>
+<header><h1>TicketConnect</h1><span id="account">Movie booking</span></header>
+<main>
+<section class="hero">
+<h2>Big screen. Bigger experiences.</h2>
+<p>Explore movies, read reviews and reserve your seats.</p>
+</section>
+<div class="filters">
+<input id="search" placeholder="Search movies...">
+<select id="language"><option>All</option></select>
+<select id="category">
+<option>All</option>
+<option>Latest Releases</option>
+<option>2026 Hits</option>
+<option>Blockbuster Hits</option>
+</select>
+</div>
+<h2 id="count">Explore movies</h2>
+<div id="movies" class="grid"></div>
+<div class="pagination">
+<button id="prev">Previous</button>
+<span id="pages"></span>
+<button id="next">Next</button>
+</div>
+</main>
+
+<dialog id="details">
+<button id="close">Close</button>
+<h2 id="title"></h2>
+<p id="metadata"></p>
+<p id="description"></p>
+<a id="source" target="_blank" rel="noopener noreferrer">Full movie information</a>
+<h3 id="average" class="star"></h3>
+
+<section class="panel">
+<h3>Email verification</h3>
+<input id="email" type="email" placeholder="Email address">
+<button id="send">Send OTP</button>
+<input id="otp" maxlength="6" placeholder="Six-digit OTP">
+<button id="verify">Verify</button>
+<p id="verified"></p>
+</section>
+
+<section class="panel">
+<h3>Ratings and reviews</h3>
+<select id="rating">
+<option value="5">5 stars</option>
+<option value="4">4 stars</option>
+<option value="3">3 stars</option>
+<option value="2">2 stars</option>
+<option value="1">1 star</option>
+</select>
+<textarea id="review" placeholder="Write your review" maxlength="1000"></textarea>
+<button id="submitReview">Submit review</button>
+<div id="reviews"></div>
+</section>
+
+<section class="panel">
+<h3>Book tickets - Demo Cinema</h3>
+<select id="show"></select>
+<div class="screen">SCREEN</div>
+<div id="seats" class="seats"></div>
+<h3 id="total">Total: Rs. 0</h3>
+<button id="book">Confirm demo booking</button>
+<p>Demo payment only. No real money is charged.</p>
+</section>
+<p id="message"></p>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+let movies=[],page=1,current=null,token='',selected=[];
+async function api(path,data){
+ const r=await fetch(path,data===undefined?{}:{
+ method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify(data)});
+ const result=await r.json();
+ if(!r.ok)throw Error(typeof result.detail==='string'?result.detail:'Request failed');
+ return result;
+}
+function action(id,fn){
+ $(id).onclick=async()=>{
+ $(id).disabled=true;
+ $('message').textContent='';
+ try{await fn()}catch(e){$('message').textContent=e.message}
+ finally{$(id).disabled=false}
+ };
+}
+function render(){
+ const list=movies.filter(m=>
+ m.title.toLowerCase().includes($('search').value.toLowerCase())&&
+ ($('language').value==='All'||m.language===$('language').value)&&
+ ($('category').value==='All'||m.category===$('category').value));
+ const max=Math.max(1,Math.ceil(list.length/30));
+ page=Math.min(page,max);
+ $('count').textContent=list.length+' movies';
+ $('pages').textContent=`Page ${page} of ${max}`;
+ $('prev').disabled=page===1;
+ $('next').disabled=page===max;
+ $('movies').replaceChildren();
+ list.slice((page-1)*30,page*30).forEach(m=>{
+ const card=document.createElement('article');
+ card.className='card';
+ const poster=document.createElement('div');
+ poster.className='poster';
+ poster.textContent=m.title;
+ if(m.poster){
+ const img=document.createElement('img');
+ img.src=m.poster;img.loading='lazy';img.alt=m.title;
+ img.onerror=()=>img.remove();
+ poster.append(img);
+ }
+ const info=document.createElement('div');
+ info.className='info';
+ const title=document.createElement('h3');
+ title.textContent=m.title;
+ const lang=document.createElement('p');
+ lang.textContent=m.language;
+ const btn=document.createElement('button');
+ btn.textContent='Details & Booking';
+ btn.onclick=()=>openMovie(m).catch(e=>alert(e.message));
+ poster.onclick=btn.onclick;
+ info.append(title,lang,btn);
+ card.append(poster,info);
+ $('movies').append(card);
+ });
+}
+async function openMovie(m){
+ current=String(m.pageid);
+ selected=[];
+ $('message').textContent='';
+ $('details').showModal();
+ await refreshDetails();
+ await refreshSeats();
+}
+async function refreshDetails(){
+ const d=await api('/api/details/'+encodeURIComponent(current));
+ $('title').textContent=d.title;
+ $('metadata').textContent=[d.language,d.genre,d.duration,d.year,d.director].filter(Boolean).join(' | ');
+ $('description').textContent=d.description||'See the movie information link for available cast and story details.';
+ $('source').hidden=!d.source;
+ $('source').href=d.source||'#';
+ $('average').textContent=d.rating===null?'Not rated yet':`Rating: ${d.rating}/5 (${d.reviews.length} reviews)`;
+ $('reviews').replaceChildren();
+ d.reviews.forEach(r=>{
+ const p=document.createElement('p');
+ p.textContent='Rating '+r.rating+'/5 - '+r.review;
+ $('reviews').append(p);
+ });
+ const old=$('show').value;
+ $('show').replaceChildren(...d.shows.map(s=>new Option(s,s)));
+ if(d.shows.includes(old))$('show').value=old;
+}
+async function refreshSeats(){
+ selected=[];
+ const d=await api('/api/seats/'+encodeURIComponent(current)+'?showtime='+encodeURIComponent($('show').value));
+ $('seats').replaceChildren();
+ d.all.forEach(s=>{
+ const b=document.createElement('button');
+ b.textContent=s;
+ b.disabled=d.booked.includes(s);
+ b.onclick=()=>{
+ if(selected.includes(s))selected=selected.filter(x=>x!==s);
+ else if(selected.length<8)selected.push(s);
+ b.classList.toggle('selected',selected.includes(s));
+ $('total').textContent='Total: Rs. '+selected.length*180;
+ };
+ $('seats').append(b);
+ });
+ $('total').textContent='Total: Rs. 0';
+}
+action('send',async()=>{
+ const r=await api('/api/otp/send',{email:$('email').value});
+ $('message').textContent=r.message;
+});
+action('verify',async()=>{
+ const r=await api('/api/otp/verify',{email:$('email').value,code:$('otp').value});
+ token=r.token;
+ $('verified').textContent='Email verified successfully';
+ $('account').textContent='Verified customer';
+});
+action('submitReview',async()=>{
+ await api('/api/review',{token,movie:current,rating:Number($('rating').value),review:$('review').value});
+ await refreshDetails();
+ $('message').textContent='Review saved successfully';
+});
+action('book',async()=>{
+ if(!selected.length)throw Error('Select at least one seat');
+ const r=await api('/api/book',{token,movie:current,showtime:$('show').value,seats:selected});
+ $('message').textContent='Booking confirmed: '+r.booking+'\nAmount: Rs. '+r.amount+'\n'+(r.email_sent?'Confirmation email sent':'Booking saved, but email delivery failed');
+ await refreshSeats();
+});
+$('close').onclick=()=>$('details').close();
+$('show').onchange=()=>refreshSeats().catch(e=>$('message').textContent=e.message);
+$('prev').onclick=()=>{page--;render();window.scrollTo(0,0)};
+$('next').onclick=()=>{page++;render();window.scrollTo(0,0)};
+['search','language','category'].forEach(id=>$(id).oninput=()=>{page=1;render()});
+api('/api/movies').then(data=>{
+ movies=data;
+ [...new Set(movies.map(m=>m.language))].sort().forEach(l=>$('language').add(new Option(l,l)));
+ render();
+}).catch(e=>$('count').textContent=e.message);
+</script>
+</body>
+</html>

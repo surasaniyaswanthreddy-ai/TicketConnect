@@ -17,3 +17,45 @@ venv/
 *.bak
 *.pem
 *.key
+
+.tmdb_key
+movie_catalogue.json
+
+advanced.db
+advanced.db-*
+*.bak
+movies.backup.json
+# Credentials
+.env
+.env.*
+.secret
+.tmdb_key
+*.xml
+*.pem
+*.key
+*.pfx
+
+# Databases
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Frontend
+node_modules/
+dist/
+frontend/dist/
+
+# Temporary files
+*.bak
+*.log
+movies.backup.json
+Backups/
